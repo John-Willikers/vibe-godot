@@ -14,7 +14,7 @@ jobs:
   manifest:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Rust toolchain
         run: rustup toolchain install stable --profile minimal && rustup default stable
       - uses: Swatinem/rust-cache@v2
@@ -31,7 +31,7 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: godot.sh tests
         run: sh tests/godot_sh_test.sh
 
@@ -39,7 +39,7 @@ jobs:
   scripts-windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: godot.ps1 tests
         shell: powershell
         run: powershell -NoProfile -ExecutionPolicy Bypass -File tests\godot_ps1_test.ps1; exit $LASTEXITCODE

@@ -174,7 +174,11 @@ expect_fail "export without export templates"
 expect_out "export without templates" "Manage Export Templates"
 expect_log "export without templates never runs godot" ""
 
-mkdir -p "$tmp/home/.local/share/godot/export_templates/4.8.stable"
+if [ "$(uname -s)" = Darwin ]; then
+  mkdir -p "$tmp/home/Library/Application Support/Godot/export_templates/4.8.stable"
+else
+  mkdir -p "$tmp/home/.local/share/godot/export_templates/4.8.stable"
+fi
 run "$tmp/bin" export "$proj" "" ""
 expect_ok "export the first preset to its export path"
 expect_log "export the first preset" "--headless|--path|$proj|--export-release|Linux|builds/linux/game.x86_64|"
