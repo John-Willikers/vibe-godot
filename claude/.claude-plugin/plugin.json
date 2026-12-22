@@ -1,0 +1,5 @@
+{
+  "name": "vibe-godot",
+  "description": "Godot 4 access (the Coding-Solo/godot-mcp MCP server) and Godot conventions, from the Vibe IDE Godot plugin",
+  "version": "0.1.0"
+}

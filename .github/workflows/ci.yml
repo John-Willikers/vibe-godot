@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  # plugin.toml loads with Vibe IDE's own loader (vibe_plugin::Plugin::load)
+  # and every Run target plans, at the vibe-ide commit pinned in
+  # ci/manifest-check/Cargo.toml.
+  manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust toolchain
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ci/manifest-check
+      - name: Load the manifest and plan the Run targets
+        run: cargo run --locked --manifest-path ci/manifest-check/Cargo.toml
+
+  # scripts/godot.sh against a fake `godot`.
+  scripts-unix:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: godot.sh tests
+        run: sh tests/godot_sh_test.sh
+
+  # scripts/godot.ps1 against a fake `godot`, in Windows PowerShell 5.1.
+  scripts-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: godot.ps1 tests
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests\godot_ps1_test.ps1; exit $LASTEXITCODE

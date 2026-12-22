@@ -1,0 +1,21 @@
+# Godot 4: what the editor regenerates, and export output.
+# (Based on github/gitignore's Godot.gitignore; added by the Vibe IDE Godot plugin.)
+.godot/
+/android/
+/builds/
+/export/
+
+# Godot-specific ignores
+.import/
+export.cfg
+export_credentials.cfg
+*.translation
+
+# Mono-specific ignores
+.mono/
+data_*/
+mono_crash.*.json
+
+# System and editor files
+.DS_Store
+Thumbs.db

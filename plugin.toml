@@ -1,0 +1,104 @@
+# The Godot plugin for Vibe IDE (Godot 4.x). It lives in its own repository,
+# https://github.com/John-Willikers/vibe-godot, and is installed from there:
+# Settings > Plugins > Install. The format is docs/plugins.md in vibe-ide.
+#
+# Claude sessions in projects that enable it get the Godot MCP server
+# (Coding-Solo/godot-mcp, through claude/mcp/godot-mcp.js) and a skill with
+# Godot's conventions; ▶ Run gets Editor, Play, Export, Import and a Git
+# setup target; the Setup view checks Godot, Node and Git LFS.
+schema = 1
+name = "godot"
+version = "0.1.0"
+description = "Godot 4 game projects: the engine through Godot MCP, and Editor, Play, Export and Import in Run"
+homepage = "https://github.com/John-Willikers/vibe-godot"
+# Top-level keys go before the first [table], or TOML puts them in that table.
+claude_plugin = "claude"
+
+# Every Godot project has this file at its root.
+[detect]
+files = ["project.godot"]
+
+# Godot 4 itself: on the PATH (`godot`, `godot4`), or in the usual install
+# folders, which the helper looks through (it also checks it's a 4.x).
+# PowerShell on Windows, sh elsewhere: whichever runs here.
+[[requires]]
+id = "godot"
+label = "Godot 4"
+any_of = [
+  ["godot", "--version"],
+  ["godot4", "--version"],
+  ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/godot.ps1", "check"],
+  ["sh", "scripts/godot.sh", "check"],
+]
+install.windows = "winget install --id GodotEngine.GodotEngine --exact --source winget --accept-package-agreements --accept-source-agreements"
+install.macos = "brew install --cask godot"
+install.linux = "sh scripts/godot.sh install"
+
+# Node.js runs the Godot MCP server (`npx @coding-solo/godot-mcp`).
+[[requires]]
+id = "node"
+label = "Node.js (Claude's Godot tools)"
+check = ["node", "--version"]
+install.windows = "winget install --id OpenJS.NodeJS.LTS --exact --source winget --accept-package-agreements --accept-source-agreements"
+install.macos = "brew install node"
+install.linux = "sudo apt-get install -y nodejs npm"
+
+# Large binary assets (textures, audio, models) belong in Git LFS.
+[[requires]]
+id = "git-lfs"
+label = "Git LFS (large binary assets)"
+check = ["git", "lfs", "version"]
+install.windows = "winget install --id GitHub.GitLFS --exact --source winget --accept-package-agreements --accept-source-agreements"
+install.macos = "brew install git-lfs"
+install.linux = "sudo apt-get install -y git-lfs"
+
+# ▶ Run: open the session's worktree in the Godot editor. The editor is
+# started on its own (not as part of the run), so running Play or Export
+# next doesn't close it; the run ends once it is started.
+[[run_module]]
+name = "godot-editor"
+describe = "Open the project in the Godot editor"
+run_on = "host"
+run = { unix = "sh {plugin_dir}/scripts/godot.sh open {worktree}", windows = "powershell -NoProfile -ExecutionPolicy Bypass -File {plugin_dir}\\scripts\\godot.ps1 open {worktree}" }
+suggest = "editor"
+
+# ▶ Run: run the game. `scene` (res://levels/level_2.tscn, or a path
+# relative to the project) is run instead of the main scene; empty runs the
+# main scene. Stop closes the game.
+[[run_module]]
+name = "godot-play"
+describe = "Run the main scene, or the scene given"
+run_on = "host"
+run = { unix = "sh {plugin_dir}/scripts/godot.sh play {worktree} {target.scene}", windows = "powershell -NoProfile -ExecutionPolicy Bypass -File {plugin_dir}\\scripts\\godot.ps1 play {worktree} {target.scene}" }
+defaults = { scene = "" }
+suggest = "play"
+
+# ▶ Run: export a release build with a preset of export_presets.cfg (make
+# one in the editor: Project > Export). Empty `preset` takes the first
+# preset, empty `output` its export path. Needs the export templates.
+[[run_module]]
+name = "godot-export"
+describe = "Export a release build with an export preset"
+run_on = "host"
+run = { unix = "sh {plugin_dir}/scripts/godot.sh export {worktree} {target.preset} {target.output}", windows = "powershell -NoProfile -ExecutionPolicy Bypass -File {plugin_dir}\\scripts\\godot.ps1 export {worktree} {target.preset} {target.output}" }
+defaults = { preset = "", output = "" }
+suggest = "export"
+
+# ▶ Run: import the project's assets headless, which fills .godot/ in a
+# fresh worktree (it is never committed).
+[[run_module]]
+name = "godot-import"
+describe = "Import the assets (fills .godot/ in a fresh worktree)"
+run_on = "host"
+run = { unix = "sh {plugin_dir}/scripts/godot.sh import {worktree}", windows = "powershell -NoProfile -ExecutionPolicy Bypass -File {plugin_dir}\\scripts\\godot.ps1 import {worktree}" }
+suggest = "import"
+
+# ▶ Run: Git hygiene for a Godot project. Adds what's missing from Godot's
+# .gitignore and .gitattributes (LF line endings, Git LFS for binary
+# assets), and turns on Git LFS for the repository. Review and commit them.
+[[run_module]]
+name = "godot-git-setup"
+describe = "Add Godot's .gitignore and .gitattributes (LF, Git LFS for binary assets)"
+run_on = "host"
+run = { unix = "sh {plugin_dir}/scripts/godot.sh git-setup {worktree}", windows = "powershell -NoProfile -ExecutionPolicy Bypass -File {plugin_dir}\\scripts\\godot.ps1 git-setup {worktree}" }
+suggest = "git-setup"

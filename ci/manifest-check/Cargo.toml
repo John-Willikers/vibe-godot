@@ -1,0 +1,15 @@
+# Loads this repository's plugin.toml with Vibe IDE's own loader
+# (vibe_plugin::Plugin::load) and plans its Run targets with vibe_run, at a
+# pinned vibe-ide commit. Bump `rev` to check against a newer Vibe IDE.
+[package]
+name = "manifest-check"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Not part of any other workspace.
+[workspace]
+
+[dependencies]
+vibe-plugin = { git = "https://github.com/John-Willikers/vibe-ide", rev = "9e81300d797eae384204074aec5f8768465dae90" }
+vibe-run = { git = "https://github.com/John-Willikers/vibe-ide", rev = "9e81300d797eae384204074aec5f8768465dae90" }
