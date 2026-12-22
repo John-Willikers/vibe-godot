@@ -14,7 +14,8 @@ function Pass { $script:passed++ }
 function Fail([string]$What) { Write-Output "FAIL: $What"; $script:failed++ }
 
 # The fake: `--version` prints $env:FAKE_GODOT_VERSION, anything else is
-# logged to $env:GODOT_LOG, one argument per `|`.
+# logged to $env:GODOT_LOG (else godot.log next to bin\: a process started
+# through WMI doesn't get this one's environment), one argument per `|`.
 $node = (Get-Command node -CommandType Application | Select-Object -First 1).Source
 $bin = Join-Path $tmp 'bin'
 New-Item -ItemType Directory -Path $bin | Out-Null
@@ -25,7 +26,7 @@ if (args[0] === "--version") {
   console.log(process.env.FAKE_GODOT_VERSION || "4.8.stable.official.abc1234");
   process.exit(0);
 }
-fs.appendFileSync(process.env.GODOT_LOG, args.map((a) => a + "|").join("") + "\n");
+fs.appendFileSync(process.env.GODOT_LOG || require("path").join(__dirname, "..", "godot.log"), args.map((a) => a + "|").join("") + "\n");
 '@
 Set-Content -LiteralPath (Join-Path $bin 'godot.cmd') -Encoding ASCII -Value "@`"$node`" `"%~dp0fake-godot.js`" %*"
 
